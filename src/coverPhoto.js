@@ -17,24 +17,22 @@ coverPhoto.getDefaultProfileCover = function (uid) {
 };
 
 function getCover(type, id) {
+	console.log('HERE WE GO');
 	const defaultCover = `${relative_path}/assets/images/cover-default.png`;
-	if (meta.config[`${type}:defaultCovers`]) {
-		const covers = String(meta.config[`${type}:defaultCovers`]).trim().split(/[\s,]+/g);
-		let coverPhoto = defaultCover;
-		if (!covers.length) {
-			return coverPhoto;
-		}
+	const configKey = `${type}:defaultCovers`;
+	const covers = (meta.config[configKey] || '')
+		.toString()
+		.trim()
+		.split(/[\s,]+/g)
+		.filter(Boolean);
 
-		if (typeof id === 'string') {
-			id = (id.charCodeAt(0) + id.charCodeAt(1)) % covers.length;
-		} else {
-			id %= covers.length;
-		}
-		if (covers[id]) {
-			coverPhoto = covers[id].startsWith('http') ? covers[id] : (relative_path + covers[id]);
-		}
-		return coverPhoto;
-	}
+	if (!covers.length) return defaultCover;
 
-	return defaultCover;
+	const index = typeof id === 'string' ? (id.charCodeAt(0) + id.charCodeAt(1)) % covers.length : id % covers.length;
+
+	const cover = covers[index] || '';
+	if (!cover) return defaultCover;
+
+	return cover.startsWith('http') ? cover : relative_path + cover;
 }
+
